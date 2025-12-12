@@ -1,0 +1,21 @@
+Product_Name,Category,Price,Units_Sold,Rating,Review_Count,Profit_Margin,Launch_Date,Brand
+Smartphone Pro X,Electronics,899.99,2845,4.6,1203,0.32,2023-03-15,TechCorp
+Wireless Headphones,Electronics,249.99,5670,4.4,2890,0.45,2022-11-20,AudioMax
+Gaming Laptop,Electronics,1599.99,1234,4.7,856,0.28,2023-07-08,GameTech
+Fitness Tracker,Wearables,199.99,3890,4.2,1567,0.52,2023-01-12,HealthTech
+Smart Watch,Wearables,399.99,2103,4.5,1024,0.38,2023-05-22,TechCorp
+Coffee Machine,Appliances,329.99,1567,4.3,789,0.41,2022-09-14,BrewMaster
+Air Purifier,Appliances,249.99,2234,4.1,1123,0.36,2023-02-28,CleanAir
+Robot Vacuum,Appliances,599.99,1890,4.8,934,0.33,2023-04-10,RoboClean
+Office Chair,Furniture,299.99,1456,4.0,723,0.48,2022-12-05,ErgoMax
+Standing Desk,Furniture,549.99,987,4.6,456,0.42,2023-06-18,WorkSpace
+Bluetooth Speaker,Electronics,89.99,4567,4.3,2134,0.55,2022-08-30,AudioMax
+Tablet Pro,Electronics,649.99,2789,4.5,1456,0.29,2023-09-12,TechCorp
+Wireless Mouse,Electronics,49.99,6890,4.2,3456,0.62,2022-10-17,ClickTech
+Mechanical Keyboard,Electronics,149.99,3456,4.7,1789,0.51,2023-01-25,KeyMaster
+LED Monitor,Electronics,399.99,2345,4.4,1234,0.35,2023-03-30,ViewTech
+Power Bank,Electronics,79.99,5234,4.1,2567,0.58,2022-07-22,PowerPlus
+Yoga Mat,Fitness,39.99,3789,4.6,1890,0.65,2022-05-15,FlexFit
+Protein Powder,Fitness,59.99,4567,4.3,2345,0.47,2023-08-07,NutriMax
+Water Bottle,Fitness,29.99,6789,4.4,3456,0.72,2022-04-12,HydroPlus
+Running Shoes,Footwear,129.99,3456,4.5,1789,0.44,2023-02-14,RunFast

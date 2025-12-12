@@ -92,29 +92,48 @@ async function uploadFile() {
         return;
     }
     
+    console.log('Uploading file:', file.name, 'Size:', file.size, 'Type:', file.type);
     showLoadingModal();
     
     const formData = new FormData();
     formData.append('dataFile', file);
     
     try {
+        console.log('Starting upload...');
         const response = await fetch('/api/data/upload', {
             method: 'POST',
             body: formData
         });
         
+        console.log('Upload response status:', response.status);
+        
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            const errorText = await response.text();
+            console.error('Server error response:', errorText);
+            throw new Error(`Server error: ${response.status} - ${errorText}`);
         }
         
         const result = await response.json();
+        console.log('Upload result:', result);
+        
+        if (!result.data || result.data.length === 0) {
+            throw new Error('No data found in the uploaded file');
+        }
+        
         currentData = result.data;
-        await analyzeData(currentData);
+        
+        // Generate chart configurations
+        try {
+            await analyzeData(currentData);
+        } catch (analysisError) {
+            console.warn('Analysis failed, but showing data anyway:', analysisError);
+            displayDataPreview(currentData);
+        }
         
         showAlert(`Successfully uploaded ${result.metadata.fileName} with ${result.totalRows} rows`, 'success');
     } catch (error) {
         console.error('Error uploading file:', error);
-        showAlert('Failed to upload and process file', 'danger');
+        showAlert(`Upload failed: ${error.message}`, 'danger');
     } finally {
         hideLoadingModal();
     }
@@ -489,6 +508,39 @@ function hideLoadingModal() {
     const modal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
     if (modal) {
         modal.hide();
+    }
+}
+
+/**
+ * Test analysis with simple data
+ */
+async function testAnalysis() {
+    showLoadingModal();
+    
+    try {
+        const response = await fetch('/api/test');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        // Set current data and analysis
+        currentData = result.testData;
+        currentAnalysis = result;
+        
+        // Display results
+        displayAnalysis(result);
+        displayDataPreview(result.testData);
+        
+        showAlert('Test analysis completed successfully!', 'success');
+        
+    } catch (error) {
+        console.error('Test analysis error:', error);
+        showAlert('Test analysis failed: ' + error.message, 'danger');
+    } finally {
+        hideLoadingModal();
     }
 }
 

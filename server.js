@@ -45,6 +45,87 @@ app.get('/health', (req, res) => {
 });
 
 /**
+ * Simple test endpoint
+ */
+app.get('/api/simple-test', (req, res) => {
+  res.json({ 
+    message: 'Server is working fine',
+    timestamp: new Date().toISOString(),
+    status: 'success'
+  });
+});
+
+/**
+ * Test endpoint with sample data
+ */
+app.get('/api/test', async (req, res) => {
+  try {
+    const testData = [
+      { category: 'A', value: 100 },
+      { category: 'B', value: 150 },
+      { category: 'C', value: 80 }
+    ];
+
+    console.log('Running test analysis...');
+    
+    // Simple analysis without complex pattern detection
+    const simpleAnalysis = {
+      dataInfo: { 
+        rowCount: testData.length, 
+        columnCount: 2,
+        columns: ['category', 'value']
+      },
+      recommendations: [
+        {
+          type: 'bar',
+          confidence: 0.9,
+          reason: 'Bar charts are perfect for categorical data comparison'
+        },
+        {
+          type: 'pie',
+          confidence: 0.7,
+          reason: 'Pie charts show parts of a whole'
+        }
+      ]
+    };
+
+    // Generate simple chart config
+    const chartConfigurations = simpleAnalysis.recommendations.map(rec => ({
+      recommendation: rec,
+      chartConfig: {
+        type: rec.type,
+        data: {
+          labels: testData.map(d => d.category),
+          datasets: [{
+            label: 'Values',
+            data: testData.map(d => d.value),
+            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: { display: true, text: `${rec.type.charAt(0).toUpperCase() + rec.type.slice(1)} Chart` }
+          }
+        }
+      }
+    }));
+
+    console.log('Test analysis complete');
+    
+    res.json({
+      message: 'Test successful',
+      analysis: simpleAnalysis,
+      chartConfigurations,
+      testData
+    });
+  } catch (error) {
+    console.error('Test error:', error);
+    res.status(500).json({ error: 'Test failed', details: error.message, stack: error.stack });
+  }
+});
+
+/**
  * Analyze data and get chart recommendations
  */
 app.post('/api/analyze', async (req, res) => {
@@ -207,9 +288,24 @@ app.post('/api/data/upload', upload.single('dataFile'), async (req, res) => {
         const results = [];
         fs.createReadStream(filePath)
           .pipe(csv())
-          .on('data', (row) => results.push(row))
+          .on('data', (row) => {
+            // Convert numeric strings to numbers
+            const processedRow = {};
+            Object.keys(row).forEach(key => {
+              const value = row[key];
+              if (value && !isNaN(value) && !isNaN(parseFloat(value))) {
+                processedRow[key] = parseFloat(value);
+              } else {
+                processedRow[key] = value;
+              }
+            });
+            results.push(processedRow);
+          })
           .on('end', () => resolve(results))
-          .on('error', reject);
+          .on('error', (error) => {
+            console.error('CSV parsing error:', error);
+            reject(error);
+          });
       });
     } else if (extension === '.xlsx' || extension === '.xls') {
       // Parse Excel
@@ -230,8 +326,13 @@ app.post('/api/data/upload', upload.single('dataFile'), async (req, res) => {
       return res.status(400).json({ error: 'No data found in file' });
     }
 
+    console.log(`Successfully parsed ${data.length} rows from ${originalName}`);
+    console.log('Sample data:', data.slice(0, 2));
+
     // Analyze the uploaded data
+    console.log('Starting data analysis...');
     const analysis = dataAnalyzer.analyzeDataset(data);
+    console.log('Analysis complete. Found', analysis.recommendations.length, 'recommendations');
 
     res.json({
       data: data.slice(0, 100), // Limit response size
@@ -248,15 +349,21 @@ app.post('/api/data/upload', upload.single('dataFile'), async (req, res) => {
 
   } catch (error) {
     console.error('File upload error:', error);
+    console.error('Error stack:', error.stack);
     
     // Clean up file if it exists
     if (req.file && fs.existsSync(req.file.path)) {
-      fs.unlinkSync(req.file.path);
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch (cleanupError) {
+        console.error('File cleanup error:', cleanupError);
+      }
     }
     
     res.status(500).json({ 
       error: 'File processing failed', 
-      details: error.message 
+      details: error.message,
+      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
     });
   }
 });
@@ -311,14 +418,18 @@ app.get('/api/data/samples', (req, res) => {
         name: 'Weather Trends',
         description: 'Temperature and humidity data over time',
         data: [
-          { date: '2024-01-01', temperature: 22, humidity: 65, precipitation: 0 },
-          { date: '2024-01-02', temperature: 25, humidity: 58, precipitation: 0 },
-          { date: '2024-01-03', temperature: 18, humidity: 72, precipitation: 5 },
-          { date: '2024-01-04', temperature: 20, humidity: 68, precipitation: 2 },
-          { date: '2024-01-05', temperature: 28, humidity: 45, precipitation: 0 },
-          { date: '2024-01-06', temperature: 32, humidity: 40, precipitation: 0 },
-          { date: '2024-01-07', temperature: 29, humidity: 52, precipitation: 0 },
-          { date: '2024-01-08', temperature: 23, humidity: 63, precipitation: 8 }
+          { date: '2024-01-01', temperature: 22.5, humidity: 65, precipitation: 0, wind_speed: 12 },
+          { date: '2024-01-02', temperature: 25.1, humidity: 58, precipitation: 0, wind_speed: 8 },
+          { date: '2024-01-03', temperature: 18.3, humidity: 72, precipitation: 5.2, wind_speed: 15 },
+          { date: '2024-01-04', temperature: 20.7, humidity: 68, precipitation: 2.1, wind_speed: 10 },
+          { date: '2024-01-05', temperature: 28.9, humidity: 45, precipitation: 0, wind_speed: 6 },
+          { date: '2024-01-06', temperature: 32.1, humidity: 40, precipitation: 0, wind_speed: 4 },
+          { date: '2024-01-07', temperature: 29.4, humidity: 52, precipitation: 0, wind_speed: 7 },
+          { date: '2024-01-08', temperature: 23.6, humidity: 63, precipitation: 8.5, wind_speed: 18 },
+          { date: '2024-01-09', temperature: 19.8, humidity: 75, precipitation: 12.3, wind_speed: 22 },
+          { date: '2024-01-10', temperature: 21.2, humidity: 70, precipitation: 3.7, wind_speed: 14 },
+          { date: '2024-01-11', temperature: 26.8, humidity: 55, precipitation: 0, wind_speed: 9 },
+          { date: '2024-01-12', temperature: 30.5, humidity: 42, precipitation: 0, wind_speed: 5 }
         ]
       }
     };

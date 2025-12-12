@@ -1,0 +1,26 @@
+Employee_ID,Name,Department,Salary,Years_Experience,Performance_Score,Age,Gender,Education,Bonus
+E001,John Smith,Engineering,95000,8,4.2,32,Male,Masters,8500
+E002,Sarah Johnson,Marketing,72000,5,4.5,28,Female,Bachelors,7200
+E003,Mike Chen,Engineering,88000,6,4.1,30,Male,Masters,7800
+E004,Lisa Wilson,Sales,68000,4,4.7,26,Female,Bachelors,9500
+E005,David Brown,Engineering,102000,12,4.3,38,Male,PhD,12200
+E006,Emma Davis,HR,65000,3,4.0,25,Female,Bachelors,5200
+E007,James Miller,Engineering,91000,7,4.4,33,Male,Masters,9100
+E008,Anna Garcia,Marketing,75000,6,4.6,29,Female,Masters,8250
+E009,Robert Taylor,Sales,71000,5,4.2,27,Male,Bachelors,7800
+E010,Jennifer Lee,Engineering,97000,9,4.8,35,Female,Masters,11640
+E011,William Jones,Finance,78000,7,3.9,31,Male,Masters,6240
+E012,Mary Rodriguez,Marketing,69000,4,4.3,26,Female,Bachelors,6900
+E013,Thomas Anderson,Engineering,105000,13,4.5,40,Male,PhD,14700
+E014,Jessica White,Sales,73000,6,4.4,28,Female,Masters,8760
+E015,Christopher Moore,HR,62000,2,3.8,24,Male,Bachelors,4340
+E016,Amanda Jackson,Engineering,89000,6,4.1,29,Female,Masters,8010
+E017,Daniel Martinez,Finance,81000,8,4.2,34,Male,Masters,8910
+E018,Michelle Thompson,Marketing,77000,7,4.7,32,Female,Masters,9240
+E019,Kevin Garcia,Sales,69500,4,4.0,25,Male,Bachelors,6950
+E020,Laura Hernandez,Engineering,93000,8,4.6,33,Female,Masters,10230
+E021,Mark Wilson,Finance,76000,6,3.7,30,Male,Bachelors,5320
+E022,Rachel Davis,HR,67000,5,4.1,27,Female,Masters,6030
+E023,Steven Miller,Engineering,99000,10,4.4,36,Male,Masters,10890
+E024,Nicole Johnson,Marketing,74000,5,4.5,28,Female,Bachelors,8140
+E025,Brian Lee,Sales,72500,5,4.3,29,Male,Masters,7975

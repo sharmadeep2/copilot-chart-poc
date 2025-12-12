@@ -26,21 +26,40 @@ class DataAnalyzer {
    * @returns {Object} Analysis results with chart recommendations
    */
   analyzeDataset(data, options = {}) {
-    if (!Array.isArray(data) || data.length === 0) {
-      throw new Error('Invalid dataset: Data must be a non-empty array');
+    try {
+      console.log('DataAnalyzer: Starting analysis of', data.length, 'rows');
+      
+      if (!Array.isArray(data) || data.length === 0) {
+        throw new Error('Invalid dataset: Data must be a non-empty array');
+      }
+
+      console.log('DataAnalyzer: Getting data info...');
+      const dataInfo = this.getDataInfo(data);
+      
+      console.log('DataAnalyzer: Analyzing columns...');
+      const columnAnalysis = this.analyzeColumns(data);
+      
+      console.log('DataAnalyzer: Detecting patterns...');
+      const patterns = this.detectPatterns(data);
+      
+      const analysis = {
+        dataInfo,
+        columnAnalysis,
+        patterns,
+        recommendations: [],
+        confidence: 0
+      };
+
+      console.log('DataAnalyzer: Recommending chart types...');
+      analysis.recommendations = this.recommendChartTypes(analysis);
+      
+      console.log('DataAnalyzer: Analysis complete with', analysis.recommendations.length, 'recommendations');
+      return analysis;
+      
+    } catch (error) {
+      console.error('DataAnalyzer: Error during analysis:', error);
+      throw error;
     }
-
-    const analysis = {
-      dataInfo: this.getDataInfo(data),
-      columnAnalysis: this.analyzeColumns(data),
-      patterns: this.detectPatterns(data),
-      recommendations: [],
-      confidence: 0
-    };
-
-    analysis.recommendations = this.recommendChartTypes(analysis);
-    
-    return analysis;
   }
 
   /**
@@ -87,22 +106,33 @@ class DataAnalyzer {
    * Detect patterns in the data
    */
   detectPatterns(data) {
-    const columns = Object.keys(data[0]);
-    const patterns = {};
+    try {
+      const columns = Object.keys(data[0]);
+      const patterns = {};
 
-    // Time series pattern
-    patterns.timeSeries = this.detectTimeSeriesPattern(data, columns);
-    
-    // Correlation patterns
-    patterns.correlations = this.detectCorrelations(data, columns);
-    
-    // Category distribution
-    patterns.categoryDistribution = this.detectCategoryDistribution(data, columns);
-    
-    // Hierarchical patterns
-    patterns.hierarchical = this.detectHierarchicalPattern(data, columns);
+      console.log('DataAnalyzer: Detecting time series patterns...');
+      patterns.timeSeries = this.detectTimeSeriesPattern(data, columns);
+      
+      console.log('DataAnalyzer: Detecting correlations...');
+      patterns.correlations = this.detectCorrelations(data, columns);
+      
+      console.log('DataAnalyzer: Detecting category distributions...');
+      patterns.categoryDistribution = this.detectCategoryDistribution(data, columns);
+      
+      console.log('DataAnalyzer: Detecting hierarchical patterns...');
+      patterns.hierarchical = this.detectHierarchicalPattern(data, columns);
 
-    return patterns;
+      console.log('DataAnalyzer: Pattern detection complete');
+      return patterns;
+    } catch (error) {
+      console.error('DataAnalyzer: Error in pattern detection:', error);
+      return {
+        timeSeries: { detected: false },
+        correlations: [],
+        categoryDistribution: [],
+        hierarchical: { detected: false }
+      };
+    }
   }
 
   /**
@@ -275,24 +305,39 @@ class DataAnalyzer {
   }
 
   detectCorrelations(data, columns) {
-    const numericalColumns = columns.filter(col => 
-      this.isNumerical(data.map(row => row[col]))
-    );
+    try {
+      const numericalColumns = columns.filter(col => 
+        this.isNumerical(data.map(row => row[col]))
+      );
 
-    const correlations = [];
-    for (let i = 0; i < numericalColumns.length; i++) {
-      for (let j = i + 1; j < numericalColumns.length; j++) {
-        const col1 = numericalColumns[i];
-        const col2 = numericalColumns[j];
-        const correlation = this.calculateCorrelation(
-          data.map(row => Number(row[col1])),
-          data.map(row => Number(row[col2]))
-        );
-        correlations.push({ col1, col2, correlation });
+      console.log('DataAnalyzer: Found numerical columns:', numericalColumns);
+
+      const correlations = [];
+      // Limit to prevent excessive computation
+      const maxColumns = Math.min(numericalColumns.length, 5);
+      
+      for (let i = 0; i < maxColumns; i++) {
+        for (let j = i + 1; j < maxColumns; j++) {
+          const col1 = numericalColumns[i];
+          const col2 = numericalColumns[j];
+          
+          try {
+            const correlation = this.calculateCorrelation(
+              data.map(row => Number(row[col1])),
+              data.map(row => Number(row[col2]))
+            );
+            correlations.push({ col1, col2, correlation });
+          } catch (corrError) {
+            console.warn('Correlation calculation failed for', col1, col2, corrError);
+          }
+        }
       }
-    }
 
-    return correlations;
+      return correlations;
+    } catch (error) {
+      console.error('DataAnalyzer: Error detecting correlations:', error);
+      return [];
+    }
   }
 
   calculateCorrelation(x, y) {
